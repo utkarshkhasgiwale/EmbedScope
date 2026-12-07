@@ -16,6 +16,9 @@
 #include <fstream>
 #include <climits>
 #include <limits>
+#include <climits>
+#include <limits>
+#include <cstdlib>
 
 static const int DIMS = 16;   // demo vectors
 // Doc embeddings dimension is determined at runtime from Ollama's model output
@@ -1111,6 +1114,11 @@ int main() {
             "text/html");
     });
 
-    svr.listen("0.0.0.0", 8080);
+        int port = 8080;
+    if (const char* env_port = std::getenv("PORT")) {
+        port = std::stoi(env_port);
+    }
+    svr.listen("0.0.0.0", port);
     return 0;
+
 }
