@@ -636,34 +636,47 @@ public:
         return res && res->status == 200;
     }
 
-    // Returns empty vector if Ollama is not running or model not found
-    std::vector<float> embed(const std::string& text) {
-        httplib::Client cli(host, port);
-        cli.set_connection_timeout(5, 0);
-        cli.set_read_timeout(180, 0); // allow Ollama to reload the model after idle time
-        std::string body = "{\"model\":\"" + embedModel + "\","
-                           "\"input\":\"" + esc(text) + "\","
-                           "\"keep_alive\":\"10m\"}";
-        auto res = cli.Post("/api/embed", body, "application/json");
-        if (!res || res->status != 200) return {};
-        return parseEmbedding(res->body);
-    }
+        // Returns empty vector if Ollama is not running or model not found
+        std::vector<float> embed(const std::string& text) {
+            httplib::Client cli(host, port);
+            cli.set_connection_timeout(5, 0);
+            cli.set_read_timeout(180, 0); // allow Ollama to reload the model after idle time
+            std::string body = "{\"model\":\"" + embedModel + "\","
+                            "\"input\":\"" + esc(text) + "\","
+                            "\"keep_alive\":\"10m\"}";
+            auto res = cli.Post("/api/embed", body, "application/json");
+            if (!res) {
+                std::cerr << "[OllamaClient] embed failed: connection error (" << res.error() << ")\n";
+                return {};
+            }
+            if (res->status != 200) {
+                std::cerr << "[OllamaClient] embed failed: HTTP " << res->status << "\n";
+                return {};
+            }
+            return parseEmbedding(res->body);
+        }
 
-    // Returns error string if Ollama is unavailable
-    std::string generate(const std::string& prompt) {
-        httplib::Client cli(host, port);
-        cli.set_connection_timeout(5, 0);
-        cli.set_read_timeout(300, 0);   // allow model reload and slower local generation
-        std::string body = "{\"model\":\"" + genModel + "\","
-                           "\"prompt\":\"" + esc(prompt) + "\","
-                           "\"keep_alive\":\"10m\","
-                           "\"stream\":false}";
-        auto res = cli.Post("/api/generate", body, "application/json");
-        if (!res || res->status != 200)
-            return "ERROR: Ollama could not generate a response. It may still be loading; please retry.";
-        return parseResponse(res->body);
-    }
-};
+        // Returns error string if Ollama is unavailable
+        std::string generate(const std::string& prompt) {
+            httplib::Client cli(host, port);
+            cli.set_connection_timeout(5, 0);
+            cli.set_read_timeout(300, 0);   // allow model reload and slower local generation
+            std::string body = "{\"model\":\"" + genModel + "\","
+                            "\"prompt\":\"" + esc(prompt) + "\","
+                            "\"keep_alive\":\"10m\","
+                            "\"stream\":false}";
+            auto res = cli.Post("/api/generate", body, "application/json");
+            if (!res) {
+                std::cerr << "[OllamaClient] generate failed: connection error (" << res.error() << ")\n";
+                return "ERROR: Ollama service unreachable.";
+            }
+            if (res->status != 200) {
+                std::cerr << "[OllamaClient] generate failed: HTTP " << res->status << "\n";
+                return "ERROR: Ollama could not generate a response. It may still be loading; please retry.";
+            }
+            return parseResponse(res->body);
+        }
+    };
 
 // =====================================================================
 //  DOCUMENT DATABASE  — HNSW over real Ollama embeddings
@@ -943,14 +956,15 @@ int main() {
 
         for (int i = 0; i < (int)chunks.size(); i++) {
             auto emb = ollama.embed(chunks[i]);
-            if (emb.empty()) {
-                res.set_content(
-                    "{\"error\":\"Ollama unavailable. "
-                    "Install from https://ollama.com then run: "
-                    "ollama pull nomic-embed-text && ollama pull llama3.2\"}",
-                    "application/json");
-                return;
-            }
+        if (emb.empty()) {
+            res.status = 503;
+            res.set_content(
+                "{\"error\":\"Ollama unavailable. "
+                "Install from https://ollama.com then run: "
+                "ollama pull nomic-embed-text && ollama pull llama3.2\"}",
+                "application/json");
+            return;
+        }   
             std::string chunkTitle = (chunks.size() > 1)
                 ? title + " [" + std::to_string(i+1) + "/" + std::to_string(chunks.size()) + "]"
                 : title;
@@ -1006,7 +1020,9 @@ int main() {
 
         auto qEmb = ollama.embed(question);
         if (qEmb.empty()) {
-            res.set_content("{\"error\":\"Ollama unavailable\"}", "application/json"); return;
+            res.status = 503;
+            res.set_content("{\"error\":\"Ollama unavailable\"}", "application/json");
+            return;
         }
 
         auto hits = docDB.search(qEmb, k);
@@ -1035,10 +1051,12 @@ int main() {
 
         // Step 1: embed the question
         auto qEmb = ollama.embed(question);
-        if (qEmb.empty()) {
-            res.set_content(
-                "{\"error\":\"Could not embed the question. Ollama may still be loading; retry, and confirm nomic-embed-text is installed.\"}",
-                "application/json"); return;
+       if (qEmb.empty()) {
+          res.status = 503;
+          res.set_content(
+          "{\"error\":\"Could not embed the question. Ollama may still be loading; retry, and confirm nomic-embed-text is installed.\"}",
+          "application/json");
+         return;
         }
 
         // Step 2: retrieve top-k relevant chunks
