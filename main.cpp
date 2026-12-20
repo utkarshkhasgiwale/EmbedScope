@@ -535,6 +535,13 @@ bool parseBody(const std::string& b, std::string& meta,
     return !meta.empty() && !emb.empty();
 }
 
+std::string trimCopy(const std::string& s) {
+    size_t start = s.find_first_not_of(" \t\r\n");
+    if (start == std::string::npos) return "";
+    size_t end = s.find_last_not_of(" \t\r\n");
+    return s.substr(start, end - start + 1);
+}
+
 void cors(httplib::Response& res) {
     res.set_header("Access-Control-Allow-Origin",  "*");
     res.set_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
@@ -1012,10 +1019,12 @@ int main() {
     // Fast retrieval for the UI visualizer
     svr.Post("/doc/search", [&](const httplib::Request& req, httplib::Response& res) {
         cors(res);
-        auto question = extractStr(req.body, "question");
+        auto question = trimCopy(extractStr(req.body, "question"));
         int  k        = extractInt(req.body, "k", 3);
         if (question.empty()) {
-            res.set_content("{\"error\":\"need question\"}", "application/json"); return;
+          res.status = 400;
+          res.set_content("{\"error\":\"Query must not be empty\"}", "application/json");
+         return;
         }
 
         auto qEmb = ollama.embed(question);
@@ -1043,11 +1052,13 @@ int main() {
     // Full RAG pipeline: embed → retrieve → generate
     svr.Post("/doc/ask", [&](const httplib::Request& req, httplib::Response& res) {
         cors(res);
-        auto question = extractStr(req.body, "question");
+        auto question = trimCopy(extractStr(req.body, "question"));
         int  k        = extractInt(req.body, "k", 3);
-        if (question.empty()) {
-            res.set_content("{\"error\":\"need question\"}", "application/json"); return;
-        }
+      if (question.empty()) {
+       res.status = 400;
+       res.set_content("{\"error\":\"Query must not be empty\"}", "application/json");
+      return;
+      }
 
         // Step 1: embed the question
         auto qEmb = ollama.embed(question);
