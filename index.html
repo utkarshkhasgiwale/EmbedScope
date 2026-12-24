@@ -306,6 +306,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
         <div class="ollama-status" id="ollamaStatus">Checking…</div>
       </div>
       <div>
+        <div class="sec">Quick Presets</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+          <button type="button" class="btn-s" style="width:auto;padding:6px 10px;font-size:11px" onclick="fillDocPreset('hnsw')">HNSW Notes</button>
+          <button type="button" class="btn-s" style="width:auto;padding:6px 10px;font-size:11px" onclick="fillDocPreset('rag')">RAG Pipeline</button>
+          <button type="button" class="btn-s" style="width:auto;padding:6px 10px;font-size:11px" onclick="fillDocPreset('metrics')">Metrics</button>
+        </div>
+      </div>
+      <div>
         <div class="sec">Insert Document</div>
         <div style="display:flex;flex-direction:column;gap:8px">
           <input type="text" id="docTitle" placeholder="Document title / topic…" />
