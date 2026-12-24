@@ -420,10 +420,13 @@ function pca2D(embs) {
   const mean = new Array(d).fill(0);
   for (const e of embs) for (let i=0;i<d;i++) mean[i]+=e[i]/n;
   const X = embs.map(e => e.map((v,i)=>v-mean[i]));
+  const totalVar = X.reduce((s, row) => s + row.reduce((a, v) => a + v*v, 0), 0);
+  if (totalVar < 1e-12) return embs.map(() => [0,0]);
   function powerIter(X,excl) {
     let v = new Array(d).fill(0).map(()=>Math.random()-.5);
     if (excl) { let dot=v.reduce((s,vi,i)=>s+vi*excl[i],0); v=v.map((vi,i)=>vi-dot*excl[i]); }
     let nrm = Math.sqrt(v.reduce((s,vi)=>s+vi*vi,0));
+    if (nrm < 1e-10) return new Array(d).fill(0);
     v = v.map(vi=>vi/nrm);
     for (let it=0;it<200;it++) {
       const Xv=X.map(xi=>xi.reduce((s,xij,j)=>s+xij*v[j],0));
@@ -440,7 +443,6 @@ function pca2D(embs) {
   const pc1=powerIter(X,null), pc2=powerIter(X,pc1);
   return X.map(x=>[x.reduce((s,v,i)=>s+v*pc1[i],0),x.reduce((s,v,i)=>s+v*pc2[i],0)]);
 }
-
 // ════════════════════════════════════════════════════════════
 //  SCATTER PLOT
 // ════════════════════════════════════════════════════════════
