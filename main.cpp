@@ -81,7 +81,7 @@ public:
         const std::vector<float>& q, int k, DistFn dist)
     {
         std::vector<std::pair<float,int>> r;
-        if (k <= 0) return r;
+        if (items.empty() || k <= 0) return r;
         r.reserve(items.size());
         for (auto& v : items) r.push_back({dist(q, v.emb), v.id});
         std::sort(r.begin(), r.end());
