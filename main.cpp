@@ -283,6 +283,7 @@ public:
         const std::vector<float>& q, int k, int ef, DistFn dist)
     {
         if (entryPt == -1 || k <= 0) return {};
+        k = std::min(k, (int)G.size());
         int ep = entryPt;
         for (int lc = topLayer; lc > 0; lc--) {
             if (lc < (int)G[ep].nbrs.size()) {
