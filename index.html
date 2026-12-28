@@ -682,7 +682,7 @@ async function checkOllamaStatus() {
     const r=await fetch(API+'/status'), d=await r.json();
     const badge=document.getElementById('ollamaBadge');
     const box=document.getElementById('ollamaStatus');
-    if (d.ollamaAvailable) {
+   if (d.ollamaAvailable) {
       badge.className='badge ok'; badge.textContent='OLLAMA ✓';
       box.className='ollama-status ok';
       box.innerHTML=`<span style="color:var(--green)">● Online</span><br>`+
@@ -690,6 +690,11 @@ async function checkOllamaStatus() {
         `Generate: <span style="color:var(--accent)">${d.genModel}</span><br>`+
         `Dims: <span style="color:var(--muted)">${d.docDims||'(first insert sets this)'}</span><br>`+
         `Documents: <span style="color:var(--text)">${d.docCount}</span>`;
+    } else {
+      badge.className='badge err'; badge.textContent='OLLAMA OFFLINE';
+      box.className='ollama-status err';
+      box.innerHTML=`<span style="color:var(--red)">● Local Ollama Offline</span><br>`+
+        `<span style="color:var(--text)">16D vector search (HNSW, KD-Tree, Brute Force) works normally.</span>`;
     }
   } catch(_) {}
 }
