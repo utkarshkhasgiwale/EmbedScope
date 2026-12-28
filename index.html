@@ -602,7 +602,7 @@ function renderResults(results) {
       <div class="rmeta">${r.metadata}</div>
       <div class="rfoot">
         <span class="rcat" style="background:${col}18;color:${col};border:1px solid ${col}44">${r.category.toUpperCase()}</span>
-        <span class="rdist">dist: ${r.distance.toFixed(5)}</span>
+        <span class="rdist">dist: ${r.distance.toFixed(2)}</span>
         <button class="del" onclick="deleteItem(${r.id})">✕</button>
       </div>
     </div>`;
@@ -844,7 +844,7 @@ async function askAI() {
         `<div class="chat-a-text" id="typeTarget"></div>`+
         `<div class="chat-ctx">`+
           `<div class="chat-ctx-label">RETRIEVED CONTEXT (${d.contexts.length} chunks)</div>`+
-          d.contexts.map((c,i)=>`<span class="ctx-chip" onclick="toggleCtx(${i})">#${i+1} ${c.title} · ${c.distance.toFixed(3)}</span>`+
+         d.contexts.map((c,i)=>`<span class="ctx-chip" onclick="toggleCtx(${i})">#${i+1} ${c.title} · ${c.distance.toFixed(2)}</span>`+
             `<div class="ctx-expand" id="ctx-${i}">${c.text}</div>`).join('')+
         `</div>`;
       history.appendChild(aDiv);
