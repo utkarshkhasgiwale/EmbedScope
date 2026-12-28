@@ -577,7 +577,7 @@ async function runSearch() {
     const r=await fetch(url), data=await r.json();
     searchResults=data.results||[]; hitIds=new Set(searchResults.map(r=>r.id));
     const us=data.latencyUs||0;
-    document.getElementById('latBig').textContent=us<1000?us+' μs':(us/1000).toFixed(2)+' ms';
+    document.getElementById('latBig').textContent=(us/1000).toFixed(2)+' ms';
     document.getElementById('latSub').textContent=selAlgo.toUpperCase()+'  ·  '+metric+'  ·  k='+k;
     if (searchResults.length>0){
       let sx=0,sy=0,sw=0;
