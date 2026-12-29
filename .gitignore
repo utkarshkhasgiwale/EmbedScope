@@ -22,4 +22,5 @@ Thumbs.db
 db.exe
 *.exe
 *.log
+*.obj
 build/
