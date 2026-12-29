@@ -54,7 +54,13 @@ You need **3 things** installed on your Windows laptop:
 
 ---
 
-## Step-by-Step Setup (Windows)
+### Live Demo vs. Local RAG Mode
+* **Hosted (Render):** Runs the C++ 16D vector engine (`HNSW`, `KD-Tree`, `Brute Force`) with 2D PCA visualization out of the box.
+* **Local (Ollama):** Enables real-time document chunking, `nomic-embed-text` embeddings, and `llama3.2` RAG answers when Ollama is running locally.
+
+---
+
+## Step-by-Step Setup for Local (Ollama)(Windows) :
 
 ### Step 1 — Install MSYS2 (C++ Compiler)
 
