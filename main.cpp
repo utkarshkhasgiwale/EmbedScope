@@ -1148,6 +1148,10 @@ int main() {
     if (const char* env_port = std::getenv("PORT")) {
         port = std::stoi(env_port);
     }
+
+    svr.set_read_timeout(5, 0);
+    svr.set_write_timeout(5, 0);
+
     svr.listen("0.0.0.0", port);
     return 0;
 
