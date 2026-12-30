@@ -11,4 +11,6 @@ WORKDIR /app
 COPY --from=builder /app/embedscope .
 COPY index.html .
 EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+CMD wget -qO- http://127.0.0.1:8080/status >/dev/null 2>&1 || exit 1
 CMD ["./embedscope"]
