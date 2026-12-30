@@ -350,3 +350,10 @@ std::string genModel = "llama3.2:1b";   // change this
 Recompile and restart.
 
 ---
+
+### Key Endpoints
+* `GET /status` — Engine counts, `DIMS`, and Ollama availability.
+* `POST /doc/search` — Fast retrieval for the UI visualizer.
+* `POST /doc/ask` — Full RAG pipeline (`embed` → `retrieve` → `generate`); uses a 60s server write timeout and longer client read timeouts for local model reloads.
+
+---
